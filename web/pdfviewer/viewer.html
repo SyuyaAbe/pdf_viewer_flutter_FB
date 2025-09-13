@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Embedded PDF Viewer</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+      html, body, #viewerContainer { height: 100%; margin:0; }
+      canvas { display:block; margin:0 auto; }
+    </style>
+  </head>
+  <body>
+    <div id="viewerContainer"><canvas id="pdfCanvas"></canvas></div>
+
+    <script>
+      window.addEventListener('message', async (event) => {
+        if (!event.data || !event.data.pdfBase64) return;
+        const base64 = event.data.pdfBase64;
+        const raw = atob(base64);
+        const uint8 = new Uint8Array(new ArrayBuffer(raw.length));
+        for (let i = 0; i < raw.length; i++) uint8[i] = raw.charCodeAt(i);
+        try {
+          const loadingTask = pdfjsLib.getDocument({data: uint8});
+          const pdf = await loadingTask.promise;
+          const page = await pdf.getPage(1);
+          const scale = 1.5;
+          const viewport = page.getViewport({scale});
+          const canvas = document.getElementById('pdfCanvas');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          const ctx = canvas.getContext('2d');
+          await page.render({canvasContext: ctx, viewport}).promise;
+        } catch (e) {
+          console.error('PDF render error', e);
+        }
+      });
+
+      // For debug: notify parent ready
+      window.parent.postMessage({viewerReady: true}, '*');
+    </script>
+  </body>
+</html>

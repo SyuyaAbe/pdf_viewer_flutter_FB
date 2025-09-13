@@ -1,0 +1,7 @@
+connectorId: default
+generate:
+  dartSdk:
+    - outputDir: ../../dataconnect-generated/dart/default_connector
+      package: default_connector
+    - outputDir: ../../lib/dataconnect_generated
+      package: dataconnect_generated
