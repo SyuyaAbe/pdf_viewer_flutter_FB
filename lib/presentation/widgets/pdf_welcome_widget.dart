@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 
 class PDFWelcomeWidget extends StatelessWidget {
   final VoidCallback onLoadFile;
-  final VoidCallback onLoadUrl;
 
   const PDFWelcomeWidget({
     Key? key,
     required this.onLoadFile,
-    required this.onLoadUrl,
   }) : super(key: key);
 
   @override
@@ -43,18 +41,6 @@ class PDFWelcomeWidget extends StatelessWidget {
                 icon: const Icon(Icons.file_upload),
                 label: const Text('ファイルを選択'),
                 style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.all(16),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: onLoadUrl,
-                icon: const Icon(Icons.link),
-                label: const Text('URLから読み込み'),
-                style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.all(16),
                 ),
               ),

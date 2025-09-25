@@ -56,7 +56,6 @@ class HomePage extends StatelessWidget {
 
           return PDFWelcomeWidget(
             onLoadFile: () => provider.loadPDFFromFile(),
-            onLoadUrl: () => _showUrlDialog(context),
           );
         },
       ),
@@ -77,14 +76,6 @@ class HomePage extends StatelessWidget {
               onTap: () {
                 Navigator.pop(context);
                 context.read<PDFProvider>().loadPDFFromFile();
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.link),
-              title: const Text('URLから読み込み'),
-              onTap: () {
-                Navigator.pop(context);
-                _showUrlDialog(context);
               },
             ),
           ],
