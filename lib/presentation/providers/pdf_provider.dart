@@ -38,20 +38,7 @@ class PDFProvider extends ChangeNotifier {
     _setLoading(false);
   }
 
-  Future<void> loadPDFFromUrl(String url) async {
-    _setLoading(true);
-
-    final result = await loadPDFUseCase(
-      LoadPDFParams(isFromFile: false, url: url),
-    );
-
-    result.fold(
-          (failure) => _setError(_mapFailureToMessage(failure)),
-          (document) => _setDocument(document),
-    );
-
-    _setLoading(false);
-  }
+  // URL-based loading has been removed from the UI and is deprecated here.
 
   Future<void> uploadPDFFromFile(Uint8List bytes, String fileName) async {
     final user = firebaseService.currentUser;
