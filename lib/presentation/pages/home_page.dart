@@ -56,7 +56,6 @@ class HomePage extends StatelessWidget {
 
           return PDFWelcomeWidget(
             onLoadFile: () => provider.loadPDFFromFile(),
-            onLoadUrl: () => _showUrlDialog(context),
           );
         },
       ),
@@ -79,50 +78,8 @@ class HomePage extends StatelessWidget {
                 context.read<PDFProvider>().loadPDFFromFile();
               },
             ),
-            ListTile(
-              leading: const Icon(Icons.link),
-              title: const Text('URLから読み込み'),
-              onTap: () {
-                Navigator.pop(context);
-                _showUrlDialog(context);
-              },
-            ),
           ],
         ),
-      ),
-    );
-  }
-
-  void _showUrlDialog(BuildContext context) {
-    final controller = TextEditingController();
-
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('PDF URLを入力'),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(
-            hintText: 'https://example.com/document.pdf',
-            border: OutlineInputBorder(),
-          ),
-          keyboardType: TextInputType.url,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('キャンセル'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (controller.text.isNotEmpty) {
-                Navigator.pop(context);
-                context.read<PDFProvider>().loadPDFFromUrl(controller.text);
-              }
-            },
-            child: const Text('読み込み'),
-          ),
-        ],
       ),
     );
   }
