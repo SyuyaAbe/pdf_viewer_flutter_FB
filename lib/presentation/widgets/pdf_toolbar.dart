@@ -40,7 +40,7 @@ class PDFToolbar extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
+          /*IconButton(
             icon: const Icon(Icons.download),
             onPressed: () => _downloadPDF(context),
             tooltip: 'ダウンロード',
@@ -49,7 +49,7 @@ class PDFToolbar extends StatelessWidget {
             icon: const Icon(Icons.fullscreen),
             onPressed: () => _toggleFullscreen(context),
             tooltip: 'フルスクリーン',
-          ),
+          ),*/
         ],
       ),
     );
