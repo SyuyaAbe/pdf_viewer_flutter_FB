@@ -16,8 +16,8 @@
     <div id="viewerContainer" style="position:relative; overflow:hidden; width:100%; height:100%; touch-action:none;">
       <div id="pageInfo" style="position:absolute; top:6px; left:6px; z-index:10; background:rgba(255,255,255,0.8); padding:4px 8px; border-radius:4px; font-size:14px;"></div>
       <button id="modeToggle" title="表示モード切替（1ページ / 2ページ 見開き）" style="position:absolute; top:6px; right:6px; z-index:10; padding:6px 8px; border-radius:4px; background:rgba(255,255,255,0.9); border:1px solid #ccc;">1ページ</button>
-      <div id="canvasWrap" style="width:100%; height:100%; display:flex; align-items:center; justify-content:center;">
-        <canvas id="pdfCanvas" style="touch-action:none; user-select:none; -webkit-user-drag:none;"></canvas>
+      <div id="canvasWrap" style="position:relative; width:100%; height:100%;">
+        <canvas id="pdfCanvas" style="position:absolute; left:50%; top:50%; touch-action:none; user-select:none; -webkit-user-drag:none;"></canvas>
       </div>
     </div>
 
@@ -104,13 +104,10 @@
 
       function updateCanvasTransform() {
         const s = userScale; // baseScale is baked into canvas pixel size
-        // Center the canvas in the viewport and apply user transforms
-        const rect = canvas.getBoundingClientRect();
-        const wrapRect = canvasWrap.getBoundingClientRect();
-        const baseX = (wrapRect.width - rect.width) / 2;
-        const baseY = (wrapRect.height - rect.height) / 2;
+        // Center the canvas in the wrapper using translate(-50%,-50%), then apply scale and pan
+        // translate(-50%,-50%) recenters the element at left:50% top:50%
         canvas.style.transformOrigin = '0 0';
-        canvas.style.transform = `translate(${baseX}px, ${baseY}px) scale(${s}) translate(${offsetX / s}px, ${offsetY / s}px)`;
+        canvas.style.transform = `translate(-50%, -50%) scale(${s}) translate(${offsetX / s}px, ${offsetY / s}px)`;
       }
 
       function showPage(num) {
