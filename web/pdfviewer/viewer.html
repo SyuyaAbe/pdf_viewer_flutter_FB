@@ -5,9 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Embedded PDF Viewer</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
     <style>
       html, body, #viewerContainer { height: 100%; margin:0; }
-      canvas { display:block; margin:0 auto; }
+      canvas { display:block; margin:0 auto; max-width:100%; max-height:100%; }
+      #canvasWrap { padding: 10px; box-sizing: border-box; }
     </style>
   </head>
   <body>
@@ -20,9 +22,16 @@
     </div>
 
     <script>
+      // Configure PDF.js worker and CMap settings
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      
+      // PDF.js global configuration
+      const CMAP_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/';
+      const CMAP_PACKED = true;
+      const STANDARD_FONTS_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/';
 
       let pdfDoc = null;
-  let currentPage = 1;
+      let currentPage = 1;
       let totalPages = 1;
   let displayMode = 'single'; // 'single' or 'spread'
       let baseScale = 1.0; // base scale used to render the page
@@ -95,9 +104,13 @@
 
       function updateCanvasTransform() {
         const s = userScale; // baseScale is baked into canvas pixel size
-        // use translate for pan and scale for zoom; center origin
+        // Center the canvas in the viewport and apply user transforms
+        const rect = canvas.getBoundingClientRect();
+        const wrapRect = canvasWrap.getBoundingClientRect();
+        const baseX = (wrapRect.width - rect.width) / 2;
+        const baseY = (wrapRect.height - rect.height) / 2;
         canvas.style.transformOrigin = '0 0';
-        canvas.style.transform = `scale(${s}) translate(${offsetX / s}px, ${offsetY / s}px)`;
+        canvas.style.transform = `translate(${baseX}px, ${baseY}px) scale(${s}) translate(${offsetX / s}px, ${offsetY / s}px)`;
       }
 
       function showPage(num) {
@@ -232,7 +245,12 @@
         const uint8 = new Uint8Array(new ArrayBuffer(raw.length));
         for (let i = 0; i < raw.length; i++) uint8[i] = raw.charCodeAt(i);
         try {
-          const loadingTask = pdfjsLib.getDocument({data: uint8});
+          const loadingTask = pdfjsLib.getDocument({
+            data: uint8,
+            cMapUrl: CMAP_URL,
+            cMapPacked: CMAP_PACKED,
+            standardFontDataUrl: STANDARD_FONTS_URL,
+          });
           pdfDoc = await loadingTask.promise;
           totalPages = pdfDoc.numPages;
           currentPage = 1;
@@ -260,13 +278,24 @@
             }
             if (vps.length === 0) return baseScale;
             const wrapRect = canvasWrap.getBoundingClientRect();
-            const margin = 20;
-            const totalWidth = vps.reduce((sum, vp) => sum + vp.width, 0);
+            const safetyMargin = 40; // larger margin for spread mode
+            const viewportPadding = 20; // padding inside viewport
+            
+            // Calculate total dimensions including gaps between pages in spread mode
+            const totalWidth = vps.reduce((sum, vp) => sum + vp.width, 0) + (vps.length > 1 ? viewportPadding : 0);
             const maxHeight = vps.reduce((m, vp) => Math.max(m, vp.height), 0);
-            const widthScale = (wrapRect.width - margin) / totalWidth;
-            const heightScale = (wrapRect.height - margin) / maxHeight;
+            
+            // Available space in container
+            const availWidth = wrapRect.width - safetyMargin;
+            const availHeight = wrapRect.height - safetyMargin;
+            
+            // Calculate scale that fits both dimensions
+            const widthScale = availWidth / totalWidth;
+            const heightScale = availHeight / maxHeight;
             let s = Math.min(widthScale, heightScale);
-            s = Math.max(minScale, Math.min(maxScale, s));
+            
+            // Ensure scale is within bounds but prefer fitting to viewport over minimum scale
+            s = Math.min(maxScale, s);
             return s;
           }
 
