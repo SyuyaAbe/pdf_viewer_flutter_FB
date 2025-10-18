@@ -12,7 +12,7 @@ class PDFWelcomeWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Container(
-        constraints: const BoxConstraints(maxWidth: 400),
+        constraints: const BoxConstraints(maxWidth: 500),
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -29,7 +29,7 @@ class PDFWelcomeWidget extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'PDFファイルを選択するか、URLを入力してPDFを表示できます',
+              'PDFファイルを選択してPDFを表示しましょう',
               style: Theme.of(context).textTheme.bodyLarge,
               textAlign: TextAlign.center,
             ),
